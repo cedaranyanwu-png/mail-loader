@@ -1,4 +1,8 @@
-<!doctype html>
+<?php
+declare(strict_types=1);
+session_start();
+if(empty($_SESSION['mail_loader_auth'])){header('Location: /login.php');exit;}
+?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mail-Loader Pro</title><meta name="description" content="Professional SMTP campaign delivery dashboard."><link rel="stylesheet" href="/assets/css/app.css"></head>
 <body><div class="app-shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">ML</div><div><strong>Mail-Loader</strong><span>PRO</span></div></div>

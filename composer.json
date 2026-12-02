@@ -1,0 +1,7 @@
+{
+  "name": "cedaranyanwu/mail-loader-pro",
+  "description": "Professional SMTP email sending dashboard powered by PHPMailer.",
+  "require": {
+    "phpmailer/phpmailer": "^7.0"
+  }
+}

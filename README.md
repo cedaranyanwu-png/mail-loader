@@ -27,3 +27,14 @@ Never commit SMTP passwords or API keys.
 ## Notes
 
 Use this application only for recipients who have given appropriate permission to receive the messages. Bulk delivery should respect applicable anti-spam, privacy, and email-provider policies.
+
+## Scheduled sending
+Run scripts/process-scheduled.php from cron every minute. Set MAIL_LOADER_BASE_URL and CRON_TOKEN in the environment. The worker uses the protected cron header and processes scheduled campaigns.
+
+## Production requirements
+- Set ADMIN_USERNAME and a strong ADMIN_PASSWORD.
+- Set APP_KEY to a long random secret.
+- Use HTTPS.
+- Protect the application behind your own domain and web-server security controls.
+- Keep storage/ outside public web access where possible.
+- Only send campaigns to recipients who have appropriate permission to receive them.

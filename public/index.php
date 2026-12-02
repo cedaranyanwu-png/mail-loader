@@ -1,95 +1,20 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mail-Loader Pro</title>
-  <meta name="description" content="Professional email delivery dashboard powered by PHPMailer.">
-  <link rel="stylesheet" href="/assets/css/app.css">
-</head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">ML</div>
-        <div><strong>Mail-Loader</strong><span>PRO</span></div>
-      </div>
-      <nav>
-        <a class="active" href="#compose">Compose</a>
-        <a href="#recipients">Recipients</a>
-        <a href="#attachments">Attachments</a>
-      </nav>
-      <div class="sidebar-note">SMTP delivery<br>PHPMailer engine</div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">EMAIL DELIVERY</p>
-          <h1>Mail-Loader Pro</h1>
-          <p class="muted">Create, target and deliver professional email campaigns.</p>
-        </div>
-        <div class="status"><i></i> SMTP Ready</div>
-      </header>
-
-      <section class="workspace">
-        <form id="mailForm" enctype="multipart/form-data">
-          <section class="card" id="recipients">
-            <div class="card-head"><div><h2>Recipients</h2><p>Choose who should receive this message.</p></div></div>
-            <div class="mode-grid">
-              <label class="mode active"><input type="radio" name="mode" value="selected" checked><span>Selected emails</span><small>Enter recipients manually.</small></label>
-              <label class="mode"><input type="radio" name="mode" value="bulk"><span>Bulk list</span><small>Import a CSV or TXT recipient list.</small></label>
-            </div>
-            <div id="selectedBox" class="field">
-              <label for="emails">Email addresses</label>
-              <textarea id="emails" name="emails" rows="4" placeholder="john@example.com, jane@example.com"></textarea>
-              <small>Separate addresses with commas, spaces or new lines.</small>
-            </div>
-            <div id="bulkBox" class="field hidden">
-              <label for="recipientFile">Recipient file</label>
-              <input id="recipientFile" name="recipient_file" type="file" accept=".csv,.txt">
-              <small>CSV may contain an email column. TXT can contain one or more addresses per line.</small>
-            </div>
-          </section>
-
-          <section class="card" id="compose">
-            <div class="card-head"><div><h2>Compose message</h2><p>Build the email you want your recipients to receive.</p></div></div>
-            <div class="field"><label for="subject">Subject</label><input id="subject" name="subject" required maxlength="200" placeholder="Your message subject"></div>
-            <div class="field"><label for="body">Message</label><textarea id="body" name="body" rows="12" required placeholder="Write your message here..."></textarea></div>
-            <div class="field-row">
-              <div class="field"><label for="fromName">Sender name</label><input id="fromName" name="from_name" placeholder="Mail-Loader Pro"></div>
-              <div class="field"><label for="replyTo">Reply-to <span class="optional">optional</span></label><input id="replyTo" name="reply_to" type="email" placeholder="reply@example.com"></div>
-            </div>
-          </section>
-
-          <section class="card" id="attachments">
-            <div class="card-head"><div><h2>Attachments</h2><p>Add one or more files to the message.</p></div></div>
-            <label class="dropzone" for="attachmentsInput">
-              <input id="attachmentsInput" name="attachments[]" type="file" multiple>
-              <strong>Drop files here or browse</strong>
-              <span>Multiple attachments supported.</span>
-            </label>
-            <div id="fileList" class="file-list"></div>
-          </section>
-
-          <div class="action-bar">
-            <div><strong id="recipientCount">0</strong> recipients selected</div>
-            <button class="primary" type="submit"><span>Send email</span><span class="arrow">→</span></button>
-          </div>
-        </form>
-
-        <aside class="preview card">
-          <div class="card-head"><div><h2>Delivery preview</h2><p>Review before sending.</p></div></div>
-          <div class="preview-window">
-            <div class="mail-meta"><div class="avatar">ML</div><div><strong id="previewFrom">Mail-Loader Pro</strong><span id="previewReply">SMTP sender</span></div></div>
-            <h3 id="previewSubject">Your message subject</h3>
-            <div id="previewBody" class="preview-body">Your email content will appear here.</div>
-          </div>
-          <div id="result" class="result hidden"></div>
-        </aside>
-      </section>
-    </main>
-  </div>
-  <script src="/assets/js/app.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mail-Loader Pro</title><meta name="description" content="Professional SMTP campaign delivery dashboard."><link rel="stylesheet" href="/assets/css/app.css"></head>
+<body><div class="app-shell"><aside class="sidebar"><div class="brand"><div class="brand-mark">ML</div><div><strong>Mail-Loader</strong><span>PRO</span></div></div>
+<nav><a class="active" data-view="compose">Compose</a><a data-view="campaigns">Campaigns</a><a data-view="smtp">SMTP Accounts</a><a data-view="unsubscribe">Unsubscribes</a></nav><div class="sidebar-note">PHPMailer SMTP engine<br>Campaign delivery workspace</div></aside>
+<main class="main"><header class="topbar"><div><p class="eyebrow">EMAIL OPERATIONS</p><h1 id="pageTitle">Compose campaign</h1><p class="muted">Build, review and deliver professional email campaigns.</p></div><div class="status"><i></i> Delivery system</div></header>
+<section class="stats"><div><span>Campaigns</span><strong id="statCampaigns">0</strong></div><div><span>Emails sent</span><strong id="statSent">0</strong></div><div><span>Failed</span><strong id="statFailed">0</strong></div><div><span>Scheduled</span><strong id="statScheduled">0</strong></div></section>
+<section id="composeView" class="view"><div class="workspace"><form id="campaignForm" enctype="multipart/form-data"><section class="card"><div class="card-head"><div><h2>Campaign details</h2><p>Target opted-in recipients and prepare your message.</p></div></div>
+<div class="field"><label>Campaign name</label><input id="campaignName" name="name" required placeholder="Product launch campaign"></div>
+<div class="field-row"><div class="field"><label>Subject</label><input id="subject" name="subject" required maxlength="200" placeholder="Your subject"></div><div class="field"><label>SMTP account</label><select id="smtpAccount" name="smtp_account"><option value="default">Default SMTP</option></select></div></div>
+<div class="field"><label>Recipients</label><textarea id="emails" name="emails" rows="4" placeholder="person@example.com, another@example.com"></textarea><small>Only send to people who have permission to receive the message.</small></div>
+<div class="field"><label>Message</label><div class="editor-toolbar"><button type="button" data-cmd="bold">B</button><button type="button" data-cmd="italic">I</button><button type="button" data-cmd="underline">U</button><button type="button" data-cmd="insertUnorderedList">• List</button><button type="button" data-cmd="createLink">Link</button></div><div id="editor" class="editor" contenteditable="true"></div><textarea id="bodyHtml" name="body_html" hidden></textarea></div>
+<div class="field"><label>Attachments <span class="optional">optional</span></label><input id="attachments" name="attachments[]" type="file" multiple><div id="fileList" class="file-list"></div></div>
+<div class="field-row"><div class="field"><label>Schedule <span class="optional">optional</span></label><input id="scheduledAt" name="scheduled_at" type="datetime-local"></div><div class="field"><label>Delivery pace</label><select id="rate" name="rate"><option value="0">Provider default</option><option value="100">100 ms between messages</option><option value="500">500 ms between messages</option><option value="1000">1 second between messages</option></select></div></div>
+</section><div class="action-bar"><div><strong id="recipientCount">0</strong> eligible recipients</div><div><button type="button" id="saveBtn" class="secondary">Save draft</button><button type="submit" class="primary">Send / schedule <span>→</span></button></div></div></form>
+<aside class="preview card"><div class="card-head"><div><h2>Live preview</h2><p>Review the message before delivery.</p></div></div><div class="preview-window"><div class="mail-meta"><div class="avatar">ML</div><div><strong id="previewFrom">Mail-Loader Pro</strong><span>SMTP delivery</span></div></div><h3 id="previewSubject">Your subject</h3><div id="previewBody" class="preview-body">Your message preview appears here.</div></div></aside></div></section>
+<section id="campaignsView" class="view hidden"><div class="card"><div class="card-head"><div><h2>Campaign history</h2><p>Drafts, scheduled campaigns and delivery results.</p></div><button class="secondary" onclick="loadCampaigns()">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Campaign</th><th>Subject</th><th>Status</th><th>Sent</th><th>Failed</th><th>Scheduled</th><th></th></tr></thead><tbody id="campaignRows"></tbody></table></div></div></section>
+<section id="smtpView" class="view hidden"><div class="card"><div class="card-head"><div><h2>SMTP accounts</h2><p>Credentials are stored server-side, encrypted at rest.</p></div></div><form id="smtpForm" class="settings-grid"><input name="name" placeholder="Account name" required><input name="host" placeholder="smtp.example.com" required><input name="port" type="number" value="587" required><input name="username" placeholder="SMTP username" required><input name="password" type="password" placeholder="Password"><select name="encryption"><option value="tls">STARTTLS</option><option value="ssl">SSL/TLS</option></select><input name="from_email" type="email" placeholder="sender@example.com" required><input name="from_name" placeholder="Mail-Loader Pro" value="Mail-Loader Pro"><button class="primary" type="submit">Save SMTP account</button></form><div id="smtpRows" class="account-list"></div></div></section>
+<section id="unsubscribeView" class="view hidden"><div class="card"><div class="card-head"><div><h2>Unsubscribe list</h2><p>Suppressed addresses are automatically excluded from campaigns.</p></div></div><form id="unsubForm" class="inline-form"><input id="unsubEmails" placeholder="email@example.com"><button class="primary">Add to suppression list</button></form><div id="unsubRows" class="simple-list"></div></div></section>
+</main></div><script src="/assets/js/app.js"></script></body></html>

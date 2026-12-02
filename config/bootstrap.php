@@ -10,4 +10,6 @@ function encryptSecret(string $v):string{$iv=random_bytes(16);return base64_enco
 function decryptSecret(string $v):string{$r=base64_decode($v,true);if($r===false||strlen($r)<17)throw new RuntimeException('Invalid encrypted secret.');return(string)openssl_decrypt(substr($r,16),'AES-256-CBC',appKey(),OPENSSL_RAW_DATA,substr($r,0,16));}
 function validEmail(string $e):bool{return filter_var($e,FILTER_VALIDATE_EMAIL)!==false;}
 function cleanEmails(array $a):array{$o=[];foreach($a as $e){$e=strtolower(trim($e));if($e!==''&&validEmail($e))$o[$e]=1;}return array_keys($o);}
+function isAuthenticated():bool{if(session_status()!==PHP_SESSION_ACTIVE)session_start();return !empty($_SESSION['mail_loader_auth']);}
+function requireAuth():void{if(isAuthenticated())return;if(hash_equals(envv('CRON_TOKEN','__disabled__'),(string)($_SERVER['HTTP_X_MAIL_LOADER_CRON']??'')))return;jsonOut(['success'=>false,'message'=>'Authentication required.'],401);}
 function unsubscribed(PDO $p,array $emails):array{$q=$p->prepare('SELECT email FROM unsubscribes WHERE email=?');$b=[];foreach($emails as $e){$q->execute([$e]);if($q->fetch())$b[]=$e;}return$b;}

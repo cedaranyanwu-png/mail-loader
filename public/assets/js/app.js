@@ -1,39 +1,23 @@
-const form=document.getElementById("mailForm");
-const modeInputs=[...document.querySelectorAll('input[name="mode"]')];
-const selectedBox=document.getElementById("selectedBox"),bulkBox=document.getElementById("bulkBox");
-const emails=document.getElementById("emails"),recipientFile=document.getElementById("recipientFile");
-const count=document.getElementById("recipientCount"),subject=document.getElementById("subject"),body=document.getElementById("body");
-const fromName=document.getElementById("fromName"),previewSubject=document.getElementById("previewSubject"),previewBody=document.getElementById("previewBody"),previewFrom=document.getElementById("previewFrom");
-const attachmentInput=document.getElementById("attachmentsInput"),fileList=document.getElementById("fileList"),result=document.getElementById("result");
-
-function parseEmails(value){return [...new Set(value.split(/[\s,;]+/).map(v=>v.trim().toLowerCase()).filter(Boolean))]}
-function refreshCount(){count.textContent=parseEmails(emails.value).length}
-function updateMode(){
- const mode=document.querySelector('input[name="mode"]:checked').value;
- selectedBox.classList.toggle("hidden",mode!=="selected");bulkBox.classList.toggle("hidden",mode!=="bulk");
- if(mode==="bulk") count.textContent=recipientFile.files.length?"File selected":"0";
-}
-modeInputs.forEach(i=>i.addEventListener("change",updateMode));emails.addEventListener("input",refreshCount);
-subject.addEventListener("input",()=>previewSubject.textContent=subject.value||"Your message subject");
-body.addEventListener("input",()=>previewBody.textContent=body.value||"Your email content will appear here.");
-fromName.addEventListener("input",()=>previewFrom.textContent=fromName.value||"Mail-Loader Pro");
-attachmentInput.addEventListener("change",()=>{
- fileList.innerHTML="";
- [...attachmentInput.files].forEach(f=>{const row=document.createElement("div");row.className="file-item";row.innerHTML="<span>"+escapeHtml(f.name)+"</span><span>"+formatBytes(f.size)+"</span>";fileList.appendChild(row)});
-});
-recipientFile.addEventListener("change",()=>count.textContent=recipientFile.files.length?"File selected":"0");
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]))}
-function formatBytes(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(1)+" MB"}
-form.addEventListener("submit",async e=>{
- e.preventDefault(); result.className="result";result.textContent="Sending...";
- const data=new FormData(form);
- const btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.querySelector("span").textContent="Sending…";
- try{
-   const res=await fetch("/api/send.php",{method:"POST",body:data});
-   const json=await res.json();
-   if(!res.ok||!json.success) throw new Error(json.message||"Delivery failed.");
-   result.className="result success";result.textContent=json.message;
- }catch(err){result.className="result error";result.textContent=err.message}
- finally{btn.disabled=false;btn.querySelector("span").textContent="Send email"}
-});
-updateMode();refreshCount();
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const editor=$('#editor'),form=$('#campaignForm'),toastEl=document.createElement('div');toastEl.className='toast';document.body.appendChild(toastEl);
+function toast(m,ok=true){toastEl.textContent=m;toastEl.className='toast '+(ok?'ok':'bad');setTimeout(()=>toastEl.className='toast',4500)}
+async function api(action,options={}){const r=await fetch('/api.php?action='+encodeURIComponent(action),options);const j=await r.json();if(!r.ok||!j.success)throw new Error(j.message||'Request failed');return j}
+function validEmails(){return[...new Set((($('#emails')?.value||'')).split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))]}
+function refreshCount(){if($('#recipientCount'))$('#recipientCount').textContent=validEmails().length}
+function refreshPreview(){if($('#previewSubject'))$('#previewSubject').textContent=$('#subject').value||'Your subject';if($('#previewBody'))$('#previewBody').innerHTML=editor.innerHTML||'Your message preview appears here.'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+$$('.editor-toolbar button').forEach(b=>b.onclick=()=>{if(b.dataset.cmd==='createLink'){const u=prompt('Link URL');if(u)document.execCommand('createLink',false,u)}else document.execCommand(b.dataset.cmd,false,null);editor.focus()});
+$('#emails')?.addEventListener('input',refreshCount);$('#subject')?.addEventListener('input',refreshPreview);editor?.addEventListener('input',refreshPreview);
+$('#attachments')?.addEventListener('change',e=>{$('#fileList').innerHTML=[...e.target.files].map(f=>'<div class="file-item"><span>'+esc(f.name)+'</span><span>'+Math.ceil(f.size/1024)+' KB</span></div>').join('')});
+async function loadStats(){try{const j=await api('stats');$('#statCampaigns').textContent=j.stats.total;$('#statSent').textContent=j.stats.sent;$('#statFailed').textContent=j.stats.failed;$('#statScheduled').textContent=j.stats.scheduled}catch(e){}}
+async function loadCampaigns(){try{const j=await api('campaigns');$('#campaignRows').innerHTML=j.campaigns.map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+esc(c.subject)+'</td><td><span class="badge '+c.status+'">'+esc(c.status)+'</span></td><td>'+c.sent_count+'</td><td>'+c.failed_count+'</td><td>'+esc(c.scheduled_at||'—')+'</td><td>'+(c.status==='draft'||c.status==='scheduled'?'<button class="mini" onclick="sendCampaign('+c.id+')">Send now</button>':'')+'</td></tr>').join('')||'<tr><td colspan="7">No campaigns yet.</td></tr>'}catch(e){toast(e.message,false)}}
+async function sendCampaign(id){if(!confirm('Send this campaign now?'))return;try{const j=await api('send_campaign',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});toast(j.message,j.success);loadStats();loadCampaigns()}catch(e){toast(e.message,false)}}
+async function saveCampaign(){const data=new FormData(form);data.set('body_html',editor.innerHTML);try{const j=await api('save_campaign',{method:'POST',body:data});toast(j.message);if($('#scheduledAt').value===''){const s=await api('send_campaign',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:j.id})});toast(s.message,s.success)}form.reset();editor.innerHTML='';refreshCount();refreshPreview();loadStats()}catch(e){toast(e.message,false)}}
+$('#saveBtn')?.addEventListener('click',async()=>{try{const d=new FormData(form);d.set('body_html',editor.innerHTML);d.set('scheduled_at','');const j=await api('save_campaign',{method:'POST',body:d});toast(j.message);form.reset();editor.innerHTML='';refreshCount();loadStats()}catch(e){toast(e.message,false)}});
+form?.addEventListener('submit',e=>{e.preventDefault();saveCampaign()});
+async function loadSmtp(){try{const j=await api('smtp_list');$('#smtpRows').innerHTML=j.accounts.map(a=>'<div class="account"><div><strong>'+esc(a.name)+'</strong><span>'+esc(a.host)+' · '+esc(a.from_email)+'</span></div><small>'+esc(a.encryption)+'</small></div>').join('')||'<p class="muted">No saved SMTP accounts.</p>';$('#smtpAccount').innerHTML=j.accounts.map(a=>'<option value="'+esc(a.name)+'">'+esc(a.name)+'</option>').join('')||'<option value="default">Default SMTP</option>'}catch(e){toast(e.message,false)}}
+$('#smtpForm')?.addEventListener('submit',async e=>{e.preventDefault();try{await api('smtp_save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});toast('SMTP account saved.');e.target.reset();loadSmtp()}catch(x){toast(x.message,false)}});
+async function loadUnsubs(){try{const j=await api('unsubscribe_list');$('#unsubRows').innerHTML=j.emails.map(x=>'<div class="account"><span>'+esc(x.email)+'</span><small>'+esc(x.created_at)+'</small></div>').join('')||'<p class="muted">Suppression list is empty.</p>'}catch(e){toast(e.message,false)}}
+$('#unsubForm')?.addEventListener('submit',async e=>{e.preventDefault();try{await api('unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({emails:$('#unsubEmails').value})});toast('Added to suppression list.');$('#unsubEmails').value='';loadUnsubs()}catch(x){toast(x.message,false)}});
+$$('nav a').forEach(a=>a.onclick=()=>{const v=a.dataset.view;$$('.view').forEach(x=>x.classList.add('hidden'));$('#'+v+'View').classList.remove('hidden');$$('nav a').forEach(n=>n.classList.remove('active'));a.classList.add('active');$('#pageTitle').textContent=v==='compose'?'Compose campaign':v==='campaigns'?'Campaign history':v==='smtp'?'SMTP Accounts':'Unsubscribes';if(v==='campaigns')loadCampaigns();if(v==='smtp')loadSmtp();if(v==='unsubscribe')loadUnsubs()});
+refreshCount();refreshPreview();loadStats();loadSmtp();
